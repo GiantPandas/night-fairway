@@ -47,7 +47,11 @@ honest red as red.
 - [ ] T4.2 light/sound interaction: basket rings draw it; torch wards it; dark hides the player
 - [ ] T4.3 dread escalation per hole; hole-9 crescendo (basket light out)
 - [ ] T4.4 caught resolution: drop disc + +1 stroke + retreat — fair, readable, never run-ending
-- [ ] T4.5 horror SFX (earshot renders — sub-agent lane)
+- [ ] T4.5 horror SFX: renders already landed + committed (presence_approach/catch, twig_crack,
+      torch_click, splash — earshot, LUFS-normalized, earshot-measured non-silent); wire into the
+      horror pass + tune. Note: presence_catch (sting) measures close to basket_hit (reward) in
+      integrated loudness (~-16.4 vs -16.8 LUFS) — trim ~1-2 dB in the volume table if the sting
+      feels dominant in playtest. wind_loop is 12s (earshot's shortest seamless wind loop).
 - **Gate:** the basket-draw beat interacts with disc golf, proven by diag counters / e2e
 
 ## Phase 5 — HUD & menus
