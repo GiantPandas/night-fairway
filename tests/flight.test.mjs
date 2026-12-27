@@ -188,3 +188,13 @@ test('treeHit: earliest tree along the path wins', () => {
   assert.equal(hit.tree, near, 'the farther tree was reported first');
   assert.ok(Math.abs(hit.z - near.z) < 1.5, 'hit not at the near tree');
 });
+
+test('origin: a throw from an offset lie starts there and lands offset by the same amount', () => {
+  const f = createFlight({ disc: DISCS.midrange, power: 0.8, pitch: FLAT, yaw: 0, wind: NO_WIND, origin: [12, 1.5, -30] });
+  assert.equal(f.state.x, 12); assert.equal(f.state.y, 1.5); assert.equal(f.state.z, -30);
+  const base = simulateThrow({ disc: DISCS.midrange, power: 0.8, pitch: FLAT, yaw: 0, wind: NO_WIND });
+  // same lie height (TEE_HEIGHT), so the trajectory is a pure translation of the origin throw
+  const from = simulateThrow({ disc: DISCS.midrange, power: 0.8, pitch: FLAT, yaw: 0, wind: NO_WIND, origin: [12, 1.5, -30] });
+  assert.ok(Math.abs((from.land.x - base.land.x) - 12) < 0.01, 'landing x not shifted by origin');
+  assert.ok(Math.abs((from.land.z - base.land.z) + 30) < 0.01, 'landing z not shifted by origin');
+});

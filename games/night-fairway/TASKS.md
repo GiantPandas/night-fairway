@@ -12,17 +12,20 @@ honest red as red.
 - [x] Fresh-clone engine build proven: skap → engine → root `vendor-engine` → `npm run check`
       ending `staleness: clean` (REQ-047 sequence; landed at 41f8305)
 
-## Phase 1 — core throw feel (grey-box)
-- [ ] T1.1 throw input: hold-to-charge, aim, release; power/angle readout in HUD
+## Phase 1 — core throw feel (grey-box) — COMPLETE, verified end-to-end headless
+- [x] T1.1 throw input: hold-to-charge (DOM-timestamp timing — frame-rate independent), aim,
+      release; power bar + disc/stroke readout in HUD
 - [x] T1.2 disc flight model — pure module + unit tests first: lift/drag/fade, per-disc turn,
-      wind vector, tree deflection (**20 grammar-lane tests green**; rotation-based turn/fade,
+      wind vector, tree deflection (**21 grammar-lane tests green**; rotation-based turn/fade,
       headwind stall, wind carry; probes: driver 89.6 m w/ -4.5 m late left, midrange 45.9 m
       turns right early, putter 22.9 m straight, headwind -31 m, crosswind +12.4 m)
-- [ ] T1.3 basket hit + feedback juice: chain sound, basket shake, disc-drop clatter, particles,
-      score stamp
-- [ ] T1.4 disc-cam ride on flight; walk-to-disc; E pick up / re-tee
-- [ ] T1.5 grey-box hole: tee → fairway → basket, par 3, stroke counting
-- **Gate:** throw loop playable in grey-box; `npm test` + `npm run check` green
+- [x] T1.3 basket hit + feedback: chain/basket SFX, score stamp, disc-drop-to-tray animation
+      (basket shake + particles → phase-3 juice pass)
+- [x] T1.4 disc-cam ride on flight; walk-to-disc; E pick up; roundOver → E replays to the tee
+- [x] T1.5 grey-box hole: tee → fairway → basket, par 3, stroke counting (course.js = single
+      source of truth for scene geometry + collision)
+- **Gate MET:** throw loop verified headless (throw → flight → land → pickup → basket → scored →
+      holeDone → roundOver → replay); `npm test` 99/99 + `npm run check` clean
 
 ## Phase 2 — course authoring
 - [ ] T2.1 hole data format + normalization pass (unit-scale grammar lane, rounds3d arena style;

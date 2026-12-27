@@ -58,18 +58,21 @@ export const DISCS = {
 const launchSpeed = (disc, power) => (7 + disc.speed * 1.9) * (0.35 + 0.65 * Math.min(1, Math.max(0, power)));
 const dragCoeff = (disc) => 0.0022 + disc.speed * 0.00008;
 
-/** Create a flight state at the tee. `opts`: { disc, power, pitch, yaw, wind } — all radians m/s. */
+/** Create a flight state at the tee. `opts`: { disc, power, pitch, yaw, wind, origin } —
+ *  angles in radians, wind m/s; `origin` is the release point [x, y, z] (default: the world
+ *  tee at TEE_HEIGHT) so throws from any lie on the course start where the disc actually is. */
 export function createFlight(opts) {
   const { disc, power = 1, pitch = 0, yaw = 0 } = opts;
   const v0 = launchSpeed(disc, power);
   const cp = Math.cos(pitch);
+  const origin = opts.origin || [0, TEE_HEIGHT, 0];
   return {
     disc,
     wind: opts.wind || [0, 0, 0],
     s0: v0,
     cd: dragCoeff(disc),
     state: {
-      x: 0, y: TEE_HEIGHT, z: 0,
+      x: origin[0], y: origin[1], z: origin[2],
       vx: v0 * Math.sin(yaw) * cp,
       vy: v0 * Math.sin(pitch),
       vz: -v0 * Math.cos(yaw) * cp,
@@ -77,7 +80,7 @@ export function createFlight(opts) {
       t: 0,
     },
     path: [],
-    maxH: TEE_HEIGHT,
+    maxH: origin[1],
     landed: false,
     land: null,
     flightTime: 0,

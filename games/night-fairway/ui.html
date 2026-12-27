@@ -1,21 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Night Fairway</title>
 <style>
-  /* author display rules beat the UA's [hidden] rule; make hidden win everywhere */
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #05070d; }
+  canvas { display: block; }
+  /* HUD overlay — pointer-events off so the canvas keeps mouse-look + throw; re-enable
+     only real controls later (phase 5 menus). Trap #1 from the engine ref. */
+  #nf-hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    font-family: ui-monospace, 'Cascadia Code', Menlo, monospace; color: #cfe0d8;
+    text-shadow: 0 1px 3px #000; user-select: none;
+  }
+  .nf-tl { position: absolute; top: 14px; left: 16px; font-size: 14px; line-height: 1.5; letter-spacing: 0.06em; }
+  .nf-tr { position: absolute; top: 14px; right: 16px; font-size: 12px; line-height: 1.5; text-align: right; opacity: 0.85; }
+  .nf-prompt {
+    position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%);
+    font-size: 14px; letter-spacing: 0.08em; opacity: 0.9; white-space: nowrap;
+  }
+  .nf-power {
+    position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%);
+    width: 240px; height: 10px; border: 1px solid #3a4a42; border-radius: 5px;
+    background: #0c1210; overflow: hidden;
+  }
+  .nf-powerfill { height: 100%; width: 0%; background: linear-gradient(90deg, #5a8a5f, #d8b060 70%, #c85a3a); }
+  .nf-stamp {
+    position: absolute; top: 34%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 44px; font-weight: 700; letter-spacing: 0.14em; color: #e8d9a0;
+    text-shadow: 0 2px 12px #000, 0 0 30px #d8b06055;
+  }
+  /* trap #3: [hidden] must win over any display rule */
   [hidden] { display: none !important; }
-  /* the engine HUD overlay is pointer-events:none except buttons/[data-action]/.interactive —
-     form controls stay dead unless we re-enable them here */
-  input, textarea, select { pointer-events: auto; cursor: text; }
-  #hud { position: absolute; inset: 0; font: 14px system-ui, sans-serif; color: #dfe7ee; pointer-events: none; }
-  /* scaffold HUD: hole/par/strokes readout + disc + torch placeholders. The full HUD/menu design
-     lands in phase 5 (TASKS T5.1–T5.4); this proves the mount + traps now. */
-  #hud .top { position: absolute; top: 14px; left: 16px; display: grid; gap: 2px; text-shadow: 0 1px 3px #000; }
-  #hud .top .hole { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
-  #hud .top .sub { color: #9fb0bd; font-size: 12.5px; }
-  #hud .bottom { position: absolute; bottom: 14px; left: 16px; color: #9fb0bd; font-size: 12px; text-shadow: 0 1px 3px #000; }
 </style>
-<div id="hud">
-  <div class="top">
-    <div class="hole" id="nf-hole">HOLE 1 · PAR 3</div>
-    <div class="sub" id="nf-strokes">Strokes: 0</div>
+</head>
+<body>
+  <div id="nf-hud">
+    <div class="nf-tl">
+      <div id="nf-hole">HOLE 1 · PAR 3</div>
+      <div id="nf-strokes">Strokes: 0</div>
+    </div>
+    <div class="nf-tr" id="nf-disc">DRIVER · [1] driver [2] mid [3] putter</div>
+    <div class="nf-prompt" id="nf-prompt" hidden></div>
+    <div class="nf-power" id="nf-power" hidden><div class="nf-powerfill" id="nf-powerfill"></div></div>
+    <div class="nf-stamp" id="nf-stamp" hidden></div>
   </div>
-  <div class="bottom" id="nf-disc">Driver · Torch: off · (scaffold HUD — phase 5)</div>
-</div>
+</body>
+</html>

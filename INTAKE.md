@@ -10,6 +10,22 @@ filing sessions. Studio/engine work files on the studio repo's board; game work 
 
 ## Session log
 
+### 2026-12-26 — game session (phase 1 throw loop complete + verified)
+- Phase 1 built and verified end-to-end headless: throw (hold-to-charge, DOM-timestamp timing —
+  frame-rate independent) → disc-cam flight → land → walk/pickup → basket → scored → holeDone →
+  roundOver → replay. Gates: 99/99 tests, mp check clean, staleness clean.
+- Two headless-environment artifacts root-caused (NOT game bugs — real 60fps hardware is
+  real-time): (1) the engine steps a fixed dt=0.0167 once per rendered frame, so under
+  swiftshader (~18fps) the sim runs ~0.3x wall-clock — flights/state timers take ~3.3x longer
+  headless; (2) pointer lock + playwright synthetic mouse events coalesce, compressing a held
+  throw into a sub-MIN_THROW "click" — the e2e releases pointer lock before throws (the game
+  tolerates no-lock; real hardware delivers mousedown/mouseup individually).
+- ENGINE FINDING (studio lane — file on the studio repo's board): game speed is tied to frame
+  rate (fixed dt, no accumulator), so a sub-60fps machine slows the whole game. Relevant to the
+  "runs anywhere at 60fps" pillar.
+- e2e harness (scripts/e2e-night-fairway.mjs + test:e2e script) is a sub-agent lane; commit +
+  verification pending. SFX (16 files, earshot-rendered, ffprobe-verified) landed at d535998.
+
 ### 2026-12-26 — game session (phase 0 complete, phase 1 greenlit)
 - Fresh-clone engine build sequence proven in-repo (REQ-047): `npm run check` ends
   `staleness: clean`; re-vendored engine committed at 41f8305 (push pending a user turn —

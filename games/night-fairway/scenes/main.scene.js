@@ -1,10 +1,10 @@
-// scenes/main.scene.js — scaffold grey-box: one flat fairway strip, a few silhouette trees,
-// one basket, the player, and night lighting. The course-authoring phase (TASKS phase 2) replaces
-// the flat ground with real hole data; this exists so the repo boots, renders and passes
-// `mp check` from day one. Grammar follows rounds3d/turnpike scenes: node() trees, meshes with
-// shape props, WorldEnvironment fog, one DirectionalLight3D moon, Camera3D auto-current.
+// scenes/main.scene.js — Night Fairway grey-box (phase 1: the throw loop).
+// Grammar follows rounds3d/turnpike scenes: node(TypeClass, props, children[]), one root export.
+// Tree/basket positions come from scripts/course.js so scene geometry and collision code can
+// never drift apart — phase-2 course authoring replaces that file with real hole data.
 import { node, Node3D, MeshInstance3D, DirectionalLight3D, WorldEnvironment, Camera3D } from 'draum';
 import { NightFairway } from '../scripts/night_fairway.js';
+import { HOLE } from '../scripts/course.js';
 
 // Shared materials — dark, desaturated, rough: night woodland reads through fog, not albedo.
 const BARK = { color: '#1a1611', roughness: 1 };
@@ -12,8 +12,9 @@ const CANOPY = { color: '#0d1410', roughness: 1 };
 const GROUND = { color: '#141d16', roughness: 1 };
 const METAL = { color: '#3a4148', roughness: 0.55, metalness: 0.6 };
 const CHAINS = { color: '#8a9299', roughness: 0.4, metalness: 0.8 };
+const DISC = { color: '#d8b060', roughness: 0.55 };
 
-// A silhouette tree: trunk cylinder + canopy cone. Positions are grey-box placeholders.
+// A silhouette tree: trunk cylinder + canopy cone. Trunk dims match course.js trunkOf().
 function tree(x, z, s = 1) {
   return node(Node3D, { name: `Tree_${x}_${z}`, position: [x, 0, z] }, [
     node(MeshInstance3D, { mesh: { shape: 'cylinder', radius: 0.28 * s, height: 4.2 * s }, position: [0, 2.1 * s, 0], material: BARK }),
@@ -41,14 +42,21 @@ export default node(Node3D, { name: 'Main' }, [
   // One moon. Cool, weak, angled — moonlight shafts come in the atmosphere pass.
   node(DirectionalLight3D, { name: 'Moon', energy: 0.55, color: '#9fb4ff', shadowAutoRange: true }),
 
-  // Game state + player controller (stub for now — phase 1 fills it in).
+  // Game state + player controller (phase 1: the throw loop).
   node(NightFairway, { name: 'NightFairway', groups: ['game'] }),
 
-  // Grey-box fairway: a flat strip from the tee (z=0) to the basket (z=-60).
+  // Grey-box fairway: a flat strip from the tee (z=2) to the basket (z=-60).
   node(MeshInstance3D, { name: 'Ground', position: [0, -0.25, -30], mesh: { shape: 'box', size: [60, 0.5, 160] }, material: GROUND }),
-  tree(-8, -15), tree(9, -28, 1.3), tree(-11, -44, 0.9), tree(7, -52, 1.1), tree(-6, -62, 1.2),
-  basket(0, -60),
+
+  // The disc — hidden while "in hand"; the controller shows/moves it on the throw.
+  node(MeshInstance3D, {
+    name: 'Disc', groups: ['disc'], position: [HOLE.tee[0], 1.5, HOLE.tee[1]], visible: false,
+    mesh: { shape: 'cylinder', radius: 0.14, height: 0.035, segments: 20 }, material: DISC,
+  }),
+
+  ...HOLE.trees.map((t) => tree(t.x, t.z, t.s)),
+  basket(HOLE.basket[0], HOLE.basket[1]),
 
   // First-person start position at the tee, looking down the fairway.
-  node(Camera3D, { name: 'Camera', groups: ['camera'], position: [0, 1.6, 2], fov: 70 }),
+  node(Camera3D, { name: 'Camera', groups: ['camera'], position: [HOLE.tee[0], 1.6, HOLE.tee[1]], fov: 70 }),
 ]);
