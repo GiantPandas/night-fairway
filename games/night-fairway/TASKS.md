@@ -62,7 +62,10 @@ honest red as red.
 - **Gate:** menu → play holes → scorecard → end screen end-to-end
 
 ## Phase 6 — e2e, gates, deploy
-- [ ] T6.1 the game's e2e harness (copy/extend the rounds3d pattern): menu → throw → basket → card
-- [ ] T6.2 full gates green: `npm test`, `npm run check` (staleness clean), `npm run test:e2e`
-- [ ] T6.3 Pages live + owner playtest pass
+- [x] T6.1 the game's e2e harness (rounds3d pattern): boot + full phase, all 7 legs green
+      (throw→flying→landed→pickup→basket→scored→tree→falling→score-integrity→replay-to-tee).
+      Landed during phase-1 integration. Headless quirks shimmed harness-side (requestPointerLock
+      no-op; charge via __nf.power not wall-clock) — game code unchanged (git diff games/ empty).
+- [x] T6.2 full gates green: `npm test` 99/99, `npm run check` (staleness clean), `npm run test:e2e` PASS
+- [ ] T6.3 Pages live + owner playtest pass — blocked on push (remote writes need owner approval)
 - [ ] T6.4 INTAKE tickets filed for anything found; playtest notes in `playtests/`

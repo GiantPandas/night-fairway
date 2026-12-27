@@ -6,3 +6,7 @@ releases/
 
 # skap scratch: renders, traces, viewer state beside an asset
 .skap/
+
+# e2e harness outputs (regenerated each `npm run test:e2e` run — not source)
+scripts/e2e-night-fairway-result.json
+e2e-night-fairway.png

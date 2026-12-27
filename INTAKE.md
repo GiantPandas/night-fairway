@@ -23,8 +23,10 @@ filing sessions. Studio/engine work files on the studio repo's board; game work 
 - ENGINE FINDING (studio lane — file on the studio repo's board): game speed is tied to frame
   rate (fixed dt, no accumulator), so a sub-60fps machine slows the whole game. Relevant to the
   "runs anywhere at 60fps" pillar.
-- e2e harness (scripts/e2e-night-fairway.mjs + test:e2e script) is a sub-agent lane; commit +
-  verification pending. SFX (16 files, earshot-rendered, ffprobe-verified) landed at d535998.
+- e2e harness landed + verified: `npm run test:e2e` full phase PASS (all 7 legs — throw→flying→
+  landed→pickup→basket→scored→tree→falling→score-integrity→replay-to-tee). Headless quirks are
+  shimmed harness-side (requestPointerLock no-op; charge via __nf.power not wall-clock) — game
+  code unchanged (git diff games/ empty). SFX (16 files, earshot-rendered) landed at d535998.
 
 ### 2026-12-26 — game session (phase 0 complete, phase 1 greenlit)
 - Fresh-clone engine build sequence proven in-repo (REQ-047): `npm run check` ends
