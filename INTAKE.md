@@ -10,6 +10,16 @@ filing sessions. Studio/engine work files on the studio repo's board; game work 
 
 ## Session log
 
+### 2026-12-26 — game session (phase 0 complete, phase 1 greenlit)
+- Fresh-clone engine build sequence proven in-repo (REQ-047): `npm run check` ends
+  `staleness: clean`; re-vendored engine committed at 41f8305 (push pending a user turn —
+  unattended turns can't write the remote).
+- Owner reviewed the task list out-of-band: **option A on both** — first-person + disc-cam view;
+  phase 1 (throw feel) approved. `DESIGN.md` view line updated to confirmed.
+- Duplicate `games/night-fairway/INTAKE.md` removed — the repo-root board is the single board
+  (rounds3d/turnpike shape).
+- SFX render lane (earshot) spooled to a sub-agent; integration gated on the game's own gates.
+
 ### 2026-12-26 — game session (repo creation)
 - Repo created from the studio mechanics per the studio's `docs/new-game.md` (the 2026-12-26
   studio split: games ship as their own repos carrying engine + net bridge + tooling + gates).

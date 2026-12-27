@@ -63,9 +63,9 @@ runs anywhere (60 fps target on a mid-range laptop browser).
 
 - **v1: single-player.** The net bridge rides in `vendor/` (the repo carries it per the studio
   split) but v1 opens no room; co-op / ghost rounds is a later phase. (Mission default, agreed.)
-- **View (flagged for owner confirmation):** first-person from the tee with a **disc-cam** ride
-  on flight — aim and charge in first person, then the camera follows the disc to land and cuts
-  back. Disc-cam is what makes flight readable and satisfying; first person is what makes the
+- **View — owner-confirmed (2026-12-26, option A):** first-person from the tee with a **disc-cam**
+  ride on flight — aim and charge in first person, then the camera follows the disc to land and
+  cuts back. Disc-cam is what makes flight readable and satisfying; first person is what makes the
   horror land.
 - Controls: WASD move, mouse look, hold LMB charge / release throw, 1/2/3 disc select, F torch,
   E pick up / tee off, Tab card.

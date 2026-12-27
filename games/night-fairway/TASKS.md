@@ -7,9 +7,10 @@ honest red as red.
 ## Phase 0 — design & scaffold
 - [x] Design note (`DESIGN.md`) — loop, discs, hazards, horror layer, atmosphere, scope
 - [x] Repo scaffold from the studio mechanics (engine + net bridge + tooling + gates), Pages workflow
-- [x] Task list filed + shown to owner — **GATE: owner go-ahead before mechanics start**
-- [ ] Fresh-clone engine build proven: skap → engine → root `vendor-engine` → `npm run check`
-      ending `staleness: clean` (REQ-047 sequence)
+- [x] Task list filed + shown to owner — **owner go-ahead received 2026-12-26 (option A on both:
+      first-person + disc-cam view; phase 1 approved)**
+- [x] Fresh-clone engine build proven: skap → engine → root `vendor-engine` → `npm run check`
+      ending `staleness: clean` (REQ-047 sequence; landed at 41f8305)
 
 ## Phase 1 — core throw feel (grey-box)
 - [ ] T1.1 throw input: hold-to-charge, aim, release; power/angle readout in HUD
