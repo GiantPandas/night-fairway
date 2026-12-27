@@ -175,3 +175,31 @@ export function simulateThrow(opts) {
   while (!f.landed && guard++ < MAX_TIME * 240) stepFlight(f, 1 / 120, wind);
   return { path: f.path, land: f.land, maxH: f.maxH, flightTime: f.flightTime };
 }
+
+/**
+ * Tree check (T1.2): does a flight path pierce any tree cylinder? Pure — scans path
+ * segments in the x-z plane against { x, z, radius, height } trunks. Returns the earliest
+ * hit { x, y, z, t, tree } (the disc's position at closest approach, below the canopy)
+ * or null. The scene layer owns what happens next (drop, thunk, stroke).
+ */
+export function treeHit(path, trees) {
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i];
+    for (const t of trees) {
+      // skip segments that stay above the canopy
+      if (a.y > t.height && b.y > t.height) continue;
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const len2 = dx * dx + dz * dz;
+      let u = len2 > 1e-12 ? ((t.x - a.x) * dx + (t.z - a.z) * dz) / len2 : 0;
+      u = Math.max(0, Math.min(1, u));
+      const px = a.x + dx * u, pz = a.z + dz * u;
+      const dist = Math.hypot(t.x - px, t.z - pz);
+      if (dist > t.radius) continue;
+      const py = a.y + (b.y - a.y) * u;
+      if (py > t.height) continue; // clipped the canopy edge from above — not a trunk hit
+      const tt = a.t + (b.t - a.t) * u;
+      return { x: px, y: py, z: pz, t: tt, tree: t };
+    }
+  }
+  return null;
+}

@@ -7,7 +7,7 @@
 // RIGHT; RHBH fade finishes LEFT (-x); understable turn goes RIGHT (+x) early.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DISCS, simulateThrow, stepFlight, createFlight } from '../games/night-fairway/scripts/flight.js';
+import { DISCS, simulateThrow, stepFlight, createFlight, treeHit } from '../games/night-fairway/scripts/flight.js';
 
 const NO_WIND = [0, 0, 0];
 const FLAT = 0.09; // ~5° up — the flat driver throw
@@ -146,4 +146,45 @@ test('stepFlight stops cleanly once landed (no ghost flight)', () => {
   const before = { ...f.state };
   stepFlight(f, 1 / 120, NO_WIND);
   assert.deepEqual(f.state, before, 'landed flight kept integrating');
+});
+
+// --- tree collision (T1.2) --------------------------------------------------
+// putter at full power flies ~23 m dead straight down -z; trees sit inside that lane.
+const TRUNK = { x: 0, z: -18, radius: 0.6, height: 8 };
+
+test('treeHit: a flat throw down the fairway pierces a tree straight ahead', () => {
+  const { path } = simulateThrow({ disc: DISCS.putter, power: 1, pitch: FLAT, yaw: 0, wind: NO_WIND });
+  const hit = treeHit(path, [TRUNK]);
+  assert.ok(hit, 'tree directly in the path was not hit');
+  assert.ok(Math.abs(hit.x - TRUNK.x) <= TRUNK.radius + 0.01, 'hit x off the trunk');
+  assert.ok(hit.y >= 0 && hit.y <= TRUNK.height, `hit y ${hit.y} outside the trunk`);
+  assert.ok(hit.t > 0 && hit.t < 3, 'hit time outside the flight');
+});
+
+test('treeHit: a lob that clears the canopy passes over the tree', () => {
+  const { path } = simulateThrow({ disc: DISCS.driver, power: 1, pitch: 0.52, yaw: 0, wind: NO_WIND });
+  // find where the lob crosses z = -30 and prove it is genuinely above an 8 m trunk there
+  let at = null;
+  for (let i = 1; i < path.length; i++) {
+    if (path[i - 1].z >= -30 && path[i].z <= -30) { at = path[i]; break; }
+  }
+  assert.ok(at, 'lob never reached z=-30');
+  assert.ok(at.y > 8, `lob was only ${at.y} m up at z=-30 — not a flyover`);
+  assert.equal(treeHit(path, [{ x: at.x, z: -30, radius: 0.6, height: 8 }]), null,
+    'a trunk under the flyover registered a hit anyway');
+});
+
+test('treeHit: a tree off to the side is never hit', () => {
+  const { path } = simulateThrow({ disc: DISCS.putter, power: 1, pitch: FLAT, yaw: 0, wind: NO_WIND });
+  const side = { x: 25, z: -18, radius: 1, height: 8 };
+  assert.equal(treeHit(path, [side]), null);
+});
+
+test('treeHit: earliest tree along the path wins', () => {
+  const { path } = simulateThrow({ disc: DISCS.putter, power: 1, pitch: FLAT, yaw: 0, wind: NO_WIND });
+  const near = { x: 0, z: -10, radius: 0.6, height: 8 };
+  const far = { x: 0, z: -18, radius: 0.6, height: 8 };
+  const hit = treeHit(path, [far, near]); // order in the array must not matter
+  assert.equal(hit.tree, near, 'the farther tree was reported first');
+  assert.ok(Math.abs(hit.z - near.z) < 1.5, 'hit not at the near tree');
 });

@@ -14,8 +14,10 @@ honest red as red.
 
 ## Phase 1 — core throw feel (grey-box)
 - [ ] T1.1 throw input: hold-to-charge, aim, release; power/angle readout in HUD
-- [ ] T1.2 disc flight model — pure module + unit tests first: lift/drag/fade, per-disc turn,
-      wind vector, tree deflection
+- [x] T1.2 disc flight model — pure module + unit tests first: lift/drag/fade, per-disc turn,
+      wind vector, tree deflection (**20 grammar-lane tests green**; rotation-based turn/fade,
+      headwind stall, wind carry; probes: driver 89.6 m w/ -4.5 m late left, midrange 45.9 m
+      turns right early, putter 22.9 m straight, headwind -31 m, crosswind +12.4 m)
 - [ ] T1.3 basket hit + feedback juice: chain sound, basket shake, disc-drop clatter, particles,
       score stamp
 - [ ] T1.4 disc-cam ride on flight; walk-to-disc; E pick up / re-tee
