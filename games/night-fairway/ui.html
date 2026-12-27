@@ -1,0 +1,21 @@
+<style>
+  /* author display rules beat the UA's [hidden] rule; make hidden win everywhere */
+  [hidden] { display: none !important; }
+  /* the engine HUD overlay is pointer-events:none except buttons/[data-action]/.interactive —
+     form controls stay dead unless we re-enable them here */
+  input, textarea, select { pointer-events: auto; cursor: text; }
+  #hud { position: absolute; inset: 0; font: 14px system-ui, sans-serif; color: #dfe7ee; pointer-events: none; }
+  /* scaffold HUD: hole/par/strokes readout + disc + torch placeholders. The full HUD/menu design
+     lands in phase 5 (TASKS T5.1–T5.4); this proves the mount + traps now. */
+  #hud .top { position: absolute; top: 14px; left: 16px; display: grid; gap: 2px; text-shadow: 0 1px 3px #000; }
+  #hud .top .hole { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  #hud .top .sub { color: #9fb0bd; font-size: 12.5px; }
+  #hud .bottom { position: absolute; bottom: 14px; left: 16px; color: #9fb0bd; font-size: 12px; text-shadow: 0 1px 3px #000; }
+</style>
+<div id="hud">
+  <div class="top">
+    <div class="hole" id="nf-hole">HOLE 1 · PAR 3</div>
+    <div class="sub" id="nf-strokes">Strokes: 0</div>
+  </div>
+  <div class="bottom" id="nf-disc">Driver · Torch: off · (scaffold HUD — phase 5)</div>
+</div>
