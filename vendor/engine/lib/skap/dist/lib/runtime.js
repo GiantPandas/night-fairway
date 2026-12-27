@@ -303,21 +303,29 @@ function readClips(raw, mod, warning) {
 	const out = [];
 	for (const [name, c] of Object.entries(raw)) {
 		const d = c;
-		if (!d || typeof d !== "object" || typeof d.animate !== "function") {
-			warning(`clip "${name}": needs animate(root, t, params)`);
+		if (!d || typeof d !== "object") {
+			warning(`clip "${name}": needs animate(root, t, params) or a keyframed clip`);
 			continue;
 		}
-		if (typeof d.duration !== "number" || !(d.duration > 0)) {
+		const hasAnimate = typeof d.animate === "function";
+		const hasClip = !!d.clip && typeof d.clip === "object" && Array.isArray(d.clip.tracks) && typeof d.clip.duration === "number";
+		if (!hasAnimate && !hasClip) {
+			warning(`clip "${name}": needs animate(root, t, params) or a keyframed THREE.AnimationClip`);
+			continue;
+		}
+		const duration = typeof d.duration === "number" && d.duration > 0 ? d.duration : hasClip ? d.clip.duration : 0;
+		if (!(duration > 0)) {
 			warning(`clip "${name}": needs a duration in seconds above 0`);
 			continue;
 		}
 		const fps = typeof d.fps === "number" && d.fps > 0 ? Math.min(Math.round(d.fps), 120) : 30;
 		out.push({
 			name,
-			duration: Math.min(d.duration, 600),
+			duration: Math.min(duration, 600),
 			fps,
 			loop: d.loop === true,
-			animate: d.animate
+			...hasAnimate ? { animate: d.animate } : {},
+			...hasClip ? { clip: d.clip } : {}
 		});
 	}
 	return out;
@@ -486,6 +494,22 @@ async function load(mod, values = {}) {
 			r.o.visible = r.v;
 		}
 	};
+	let mixer = null;
+	const actions = /* @__PURE__ */ new Map();
+	const poseKeyframed = (def, t) => {
+		if (!mixer) mixer = new THREE.AnimationMixer(root);
+		let action = actions.get(def.name);
+		if (!action) {
+			action = mixer.clipAction(def.clip);
+			action.setLoop(def.loop ? THREE.LoopRepeat : THREE.LoopOnce, def.loop ? 1e400 : 1);
+			if (!def.loop) action.clampWhenFinished = true;
+			actions.set(def.name, action);
+		}
+		for (const [n, a] of actions) if (n !== def.name) a.stop();
+		action.reset();
+		action.play();
+		mixer.setTime(t);
+	};
 	const asset = {
 		header,
 		root,
@@ -505,7 +529,8 @@ async function load(mod, values = {}) {
 			if (name !== null) {
 				const clip = clips.find((c) => c.name === name);
 				if (!clip) throw new Error(`no clip "${name}"; clips: ${clips.map((c) => c.name).join(", ") || "(none)"}`);
-				clip.animate(root, t, resolved);
+				if (clip.animate) clip.animate(root, t, resolved);
+				else poseKeyframed(clip, t);
 			}
 			root.updateMatrixWorld(true);
 		},
